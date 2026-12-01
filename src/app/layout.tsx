@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
     .split(",")
     .map((k) => k.trim())
     .filter(Boolean);
-  const heroImg = buildAbsoluteUrl(origin, s["logo_primary"] || "/images/hero-industrial.jpg");
+  const ogImg = buildAbsoluteUrl(origin, "/og-default.png");
   const googleVerification = (s["google_site_verification"] || "").trim();
 
   return {
@@ -56,6 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     applicationName: companyName,
+    manifest: "/manifest.webmanifest",
     authors: [{ name: companyName }],
     creator: companyName,
     publisher: companyName,
@@ -80,10 +81,10 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [
         {
-          url: heroImg,
+          url: ogImg,
           width: 1200,
           height: 630,
-          alt: companyName,
+          alt: `${companyName} — Wholesale Industrial MRO & B2B Supply India`,
         },
       ],
     },
@@ -91,11 +92,17 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [heroImg],
+      images: [ogImg],
     },
     icons: {
-      icon: "/icon.png",
-      apple: "/logos/logo-short.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     verification: googleVerification ? { google: googleVerification } : undefined,
     robots: {
@@ -128,12 +135,21 @@ export default async function RootLayout({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WholesaleStore",
+        "@type": ["Organization", "WholesaleStore"],
         "@id": `${origin}/#organization`,
         name: companyName,
-        url: origin,
-        logo: buildAbsoluteUrl(origin, settings["logo_primary"] || "/logos/logo-long.png"),
-        image: buildAbsoluteUrl(origin, "/images/hero-industrial.jpg"),
+        alternateName: ["Radiant Industrial", "Radiant Industrial Company"],
+        url: `${origin}/`,
+        logo: {
+          "@type": "ImageObject",
+          "@id": `${origin}/#logo`,
+          url: buildAbsoluteUrl(origin, "/icon-512.png"),
+          contentUrl: buildAbsoluteUrl(origin, "/icon-512.png"),
+          width: 512,
+          height: 512,
+          caption: companyName,
+        },
+        image: buildAbsoluteUrl(origin, "/og-default.png"),
         description:
           settings["seo_default_description"] ||
           "Wholesale industrial MRO, agricultural supplies, facility equipment, and custom Special Items across India.",
@@ -155,9 +171,11 @@ export default async function RootLayout({
       {
         "@type": "WebSite",
         "@id": `${origin}/#website`,
-        url: origin,
+        url: `${origin}/`,
         name: companyName,
+        alternateName: ["Radiant Industrial", "Radiant Industrial Company", "radiantindustrial.in"],
         publisher: { "@id": `${origin}/#organization` },
+        inLanguage: "en-IN",
         potentialAction: {
           "@type": "SearchAction",
           target: {

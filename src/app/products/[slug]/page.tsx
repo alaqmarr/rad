@@ -92,7 +92,7 @@ export async function generateMetadata({
     htmlToCleanText(rawDesc, true) ||
     `${cleanName} wholesale supply across India by ${companyName}.`;
 
-  const image = product.primaryImageUrl || division?.heroImageUrl || "/images/hero-industrial.jpg";
+  const image = product.primaryImageUrl || "/og-default.png";
 
   return buildSeoMetadata({
     origin,

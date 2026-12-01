@@ -94,8 +94,11 @@ export function buildSeoMetadata(params: {
 }): Metadata {
   const companyName = params.settings?.["company_name"] || "Radiant Industrial Co.";
   const cleanedTitle = stripTrailingCompanyName(params.title, companyName) || params.title;
+  const fullSocialTitle = cleanedTitle.toLowerCase().includes(companyName.toLowerCase())
+    ? cleanedTitle
+    : `${cleanedTitle} | ${companyName}`;
   const canonical = buildAbsoluteUrl(params.origin, params.path);
-  const rawImg = params.imageUrl || params.settings?.["logo_primary"] || "/images/hero-industrial.jpg";
+  const rawImg = params.imageUrl || "/og-default.png";
   const ogImage = buildAbsoluteUrl(params.origin, rawImg);
 
   const globalKeywords = (params.settings?.["seo_keywords"] || "")
@@ -118,20 +121,20 @@ export function buildSeoMetadata(params: {
       locale: "en_IN",
       url: canonical,
       siteName: companyName,
-      title: cleanedTitle,
+      title: fullSocialTitle,
       description: params.description,
       images: [
         {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: cleanedTitle,
+          alt: fullSocialTitle,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: cleanedTitle,
+      title: fullSocialTitle,
       description: params.description,
       images: [ogImage],
     },
