@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import {
   getActiveCategories,
@@ -38,7 +38,7 @@ export async function generateMetadata({
     description: division.seoDescription || division.description || division.tagline,
     keywords: [division.name, ...cats.map((c) => c.name)],
     settings,
-    imageUrl: division.heroImageUrl || "/images/div-industrial.jpg",
+    imageUrl: division.heroImageUrl || "/og-default.png",
   });
 }
 
@@ -49,7 +49,7 @@ export default async function DivisionDetailPage({
 }) {
   const { slug } = await params;
   if (slug === "special-technical") {
-    redirect("/divisions/special-items");
+    permanentRedirect("/divisions/special-items");
   }
   const [division, allDivisions] = await Promise.all([
     getDivisionBySlug(slug),

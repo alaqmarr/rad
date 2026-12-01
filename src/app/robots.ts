@@ -7,18 +7,28 @@ export const dynamic = "force-dynamic";
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await getSiteSettings();
   const baseUrl = await getDetectedSiteOrigin(settings);
+  const privateDisallow = ["/admin", "/admin/", "/setup", "/api/"];
+  const publicAllow = ["/", "/products/", "/brands/", "/divisions/", "/categories/", "/sitemap/", "/llms.txt"];
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/admin/", "/setup", "/api/"],
+        disallow: privateDisallow,
       },
       {
-        userAgent: "Googlebot",
-        allow: ["/", "/products/", "/brands/", "/divisions/", "/categories/", "/sitemap/"],
-        disallow: ["/admin", "/admin/", "/setup", "/api/"],
+        userAgent: [
+          "Googlebot",
+          "Bingbot",
+          "GPTBot",
+          "ChatGPT-User",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Applebot",
+        ],
+        allow: publicAllow,
+        disallow: privateDisallow,
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

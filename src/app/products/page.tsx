@@ -30,11 +30,8 @@ export async function generateMetadata({
     ? `Explore genuine wholesale ${parts.join(", ")} supplies sourced across India by Radiant Industrial Co.`
     : "Browse industrial MRO machine parts, fasteners, bearings, valves, power tools, safety PPE, electricals, agricultural irrigation, facility equipment, and custom Special Items.";
 
-  const canonicalParams = new URLSearchParams();
-  if (sp.division) canonicalParams.set("division", sp.division);
-  if (sp.category) canonicalParams.set("category", sp.category);
-  if (sp.brand) canonicalParams.set("brand", sp.brand);
-  const canonicalPath = canonicalParams.toString() ? `/products?${canonicalParams.toString()}` : "/products";
+  const hasQueryFilter = Boolean(sp.q || sp.brand || sp.category || sp.division);
+  const canonicalPath = "/products";
 
   return buildSeoMetadata({
     origin,
@@ -48,8 +45,8 @@ export async function generateMetadata({
       "custom special industrial items",
     ],
     settings,
-    imageUrl: "/images/div-industrial.jpg",
-    noIndex: Boolean(sp.q),
+    imageUrl: "/og-default.png",
+    noIndex: hasQueryFilter,
   });
 }
 

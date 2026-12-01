@@ -69,7 +69,7 @@ export async function generateMetadata({
       ...topBrands.slice(0, 6).map((b) => `${b.name} ${category.name}`),
     ],
     settings,
-    imageUrl: category.thumbnailUrl || division?.heroImageUrl || "/images/div-industrial.jpg",
+    imageUrl: category.thumbnailUrl || division?.heroImageUrl || "/og-default.png",
     noIndex: Boolean(sp.q || sp.brand),
   });
 }

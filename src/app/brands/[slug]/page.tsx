@@ -54,7 +54,10 @@ export async function generateMetadata({
       `${brand.name} dealer Hyderabad Secunderabad`,
     ],
     settings,
-    imageUrl: brand.thumbnailUrl || brand.logoUrl || "/images/div-industrial.jpg",
+    imageUrl:
+      brand.thumbnailUrl && !brand.thumbnailUrl.toLowerCase().endsWith(".svg")
+        ? brand.thumbnailUrl
+        : "/og-default.png",
     noIndex: Boolean(sp.q),
   });
 }
