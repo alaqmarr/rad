@@ -18,16 +18,20 @@
 :root {
   --background: #fbfbfa;
   --foreground: #141a21;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  caret-color: var(--color-brand-amber);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -51,6 +55,55 @@ h1, h2, h3, h4, .font-display {
   );
 }
 
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-amber);
+  outline-offset: 2px;
+}
+
+/* Lock nested scroll bleed inside drawers & modals */
+.scroll-contain {
+  overscroll-behavior: contain;
+}
+
+/* GPU-composited micro-interaction keyframes */
+@keyframes radiant-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes radiant-drawer-in {
+  from { opacity: 0.6; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes radiant-modal-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes radiant-badge-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.animate-backdrop-in {
+  animation: radiant-fade-in 160ms var(--ease-out-expo) both;
+}
+
+.animate-drawer-in {
+  animation: radiant-drawer-in 220ms var(--ease-out-expo) both;
+}
+
+.animate-modal-in {
+  animation: radiant-modal-in 200ms var(--ease-out-expo) both;
+}
+
+.animate-badge-pop {
+  animation: radiant-badge-pop 320ms var(--ease-spring) both;
+}
+
 /* Crisp custom scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
@@ -68,4 +121,27 @@ h1, h2, h3, h4, .font-display {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(20, 26, 33, 0.3);
+}
+
+/* Accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  header,
+  .backdrop-blur-md,
+  .backdrop-blur-xs {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

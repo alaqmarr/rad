@@ -36,6 +36,20 @@ export function QuickQuoteModal({ isOpen, onClose, item, pageUrl }: QuickQuoteMo
     }
   }, [isOpen, item]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const activeItem: EnquiryItem = { ...item, qty: qty || "1" };
@@ -82,8 +96,16 @@ export function QuickQuoteModal({ isOpen, onClose, item, pageUrl }: QuickQuoteMo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141A21]/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-xl rounded-lg border border-stone-200 bg-white shadow-2xl overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick Email Enquiry"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141A21]/60 p-4 backdrop-blur-xs animate-backdrop-in"
+    >
+      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto scroll-contain rounded-lg border border-stone-200 bg-white shadow-2xl animate-modal-in">
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-stone-50">
           <div className="flex items-center gap-2.5">
             <Mail className="w-5 h-5 text-[#EA6A12]" />

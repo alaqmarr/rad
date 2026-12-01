@@ -139,7 +139,7 @@ export function BrandsCatalogClient({ brands }: { brands: BrandDirectoryItem[] }
               <Link
                 key={b.id}
                 href={`/brands/${b.slug}`}
-                className="group rounded-md border border-stone-200 bg-white p-3 flex flex-col items-center justify-between text-center gap-2 hover:border-[#C24D00] hover:shadow-md transition-all"
+                className="group rounded-md border border-stone-200 bg-white p-3 flex flex-col items-center justify-between text-center gap-2 hover:border-[#C24D00] hover:shadow-md hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-150"
               >
                 <div className="h-11 w-full flex items-center justify-center">
                   {b.logoUrl ? (
@@ -307,7 +307,7 @@ export function BrandsCatalogClient({ brands }: { brands: BrandDirectoryItem[] }
             <Link
               key={brand.id}
               href={`/brands/${brand.slug}`}
-              className="group rounded-lg border border-stone-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#C24D00]/70 hover:shadow-lg transition-all duration-200"
+              className="group rounded-lg border border-stone-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#C24D00]/70 hover:shadow-lg hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200"
             >
               <div>
                 {/* Framed Uniform OEM Logo Tray */}

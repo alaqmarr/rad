@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Search, ClipboardList, Menu, X, ChevronDown, ArrowRight } from "lucide-react";
@@ -44,6 +44,30 @@ export function Navbar({ companyName }: NavbarProps) {
   const { items, setDrawerOpen } = useQuoteCart();
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [badgePopKey, setBadgePopKey] = useState(0);
+  const prevCountRef = useRef(items.length);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (items.length > prevCountRef.current) {
+      setBadgePopKey((k) => k + 1);
+    }
+    prevCountRef.current = items.length;
+  }, [items.length]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      } else if (e.key === "Escape" && mobileOpen) {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   if (pathname?.startsWith("/admin") || pathname === "/setup") {
     return null;
@@ -104,7 +128,7 @@ export function Navbar({ companyName }: NavbarProps) {
               Supply Areas
               <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />
             </Link>
-            <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-[540px] rounded-md border border-stone-200 bg-white p-3 shadow-2xl grid grid-cols-2 gap-2">
+            <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform,visibility] duration-150 ease-out absolute left-0 top-full w-[540px] rounded-md border border-stone-200 bg-white p-3 shadow-2xl grid grid-cols-2 gap-2">
               {DIVISION_LINKS.map((div) => (
                 <Link
                   key={div.href}
@@ -168,25 +192,40 @@ export function Navbar({ companyName }: NavbarProps) {
           <form onSubmit={handleSearch} className="relative">
             <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              ref={searchInputRef}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products, brands..."
-              className="w-60 xl:w-72 rounded-md border border-stone-300 bg-[#F7F7F5] pl-9 pr-3 py-2 text-sm text-[#141A21] placeholder:text-stone-400 focus:border-[#EA6A12] focus:bg-white outline-none transition-colors"
+              aria-label="Search catalog products and brands"
+              className="w-60 xl:w-72 rounded-md border border-stone-300 bg-[#F7F7F5] pl-9 pr-14 py-2 text-sm text-[#141A21] placeholder:text-stone-400 focus:border-[#EA6A12] focus:bg-white outline-none transition-colors"
             />
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden xl:inline-flex items-center rounded border border-stone-300 bg-white px-1.5 py-0.5 text-[10px] font-mono text-stone-500">
+              Ctrl K
+            </kbd>
           </form>
 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center gap-2 rounded-md border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-[#141A21] hover:border-[#141A21] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 rounded-md border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-[#141A21] hover:border-[#141A21] active:scale-[0.98] transition-[border-color,transform] cursor-pointer shrink-0"
           >
             <ClipboardList className="w-4 h-4 text-[#EA6A12]" />
-            <span className="font-mono-num">Quote List ({items.length})</span>
+            <span>Quote List</span>
+            <span
+              key={badgePopKey}
+              className={`font-mono-num inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold ${
+                items.length > 0
+                  ? "bg-[#EA6A12] text-white animate-badge-pop"
+                  : "bg-stone-100 text-stone-600"
+              }`}
+            >
+              {items.length}
+            </span>
           </button>
 
           <Link
             href="/contact"
-            className="rounded-md bg-[#C24D00] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E3E00] transition-colors shrink-0"
+            className="rounded-md bg-[#C24D00] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E3E00] active:scale-[0.98] transition-[background-color,transform] shrink-0"
           >
             Get a Quote
           </Link>

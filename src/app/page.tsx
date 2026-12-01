@@ -318,7 +318,7 @@ export default async function HomePage() {
                 <Link
                   key={brand.id}
                   href={`/brands/${brand.slug}`}
-                  className="group rounded-md border border-stone-200 bg-white p-4 hover:border-stone-400 hover:shadow-sm transition-all flex items-center gap-3"
+                  className="group rounded-md border border-stone-200 bg-white p-4 hover:border-stone-400 hover:shadow-sm hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-150 flex items-center gap-3"
                 >
                   {brand.logoUrl ? (
                     <img

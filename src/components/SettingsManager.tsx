@@ -227,7 +227,7 @@ export function SettingsManager({
 
               <div className="h-2 w-full rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className={`h-full transition-all ${
+                  className={`h-full transition-[width,background-color] duration-200 ${
                     aiUsage.percentUsed >= 90 ? "bg-red-600" : "bg-[#EA6A12]"
                   }`}
                   style={{ width: `${Math.min(100, aiUsage.percentUsed)}%` }}

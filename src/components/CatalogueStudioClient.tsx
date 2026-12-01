@@ -221,7 +221,7 @@ export function CatalogueStudioClient({
                 key={tab.key}
                 type="button"
                 onClick={() => setScope(tab.key)}
-                className={`rounded-md border p-4 text-left transition-all cursor-pointer ${
+                className={`rounded-md border p-4 text-left transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer ${
                   active
                     ? "border-[#C24D00] bg-orange-50/60 ring-1 ring-[#C24D00]"
                     : "border-stone-200 bg-[#FBFBFA] hover:border-stone-400"

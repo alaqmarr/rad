@@ -146,7 +146,7 @@ export function HomeDivisionExplorer({
               <Link
                 key={cat.id}
                 href={`/categories/${cat.slug}`}
-                className="group rounded-md border border-stone-200 bg-white overflow-hidden hover:border-stone-400 transition-all flex flex-col justify-between"
+                className="group rounded-md border border-stone-200 bg-white overflow-hidden hover:border-stone-400 hover:-translate-y-0.5 transition-[border-color,transform] duration-150 flex flex-col justify-between"
               >
                 {cat.thumbnailUrl && (
                   <div className="h-24 w-full overflow-hidden border-b border-stone-100 bg-stone-100">
@@ -182,7 +182,7 @@ export function HomeDivisionExplorer({
           {activeCategories.length % 2 === 1 && (
             <Link
               href={`/products?division=${activeDiv.slug}`}
-              className="group rounded-md border border-dashed border-stone-300 bg-[#F9F9F7] p-5 flex flex-col justify-between hover:border-[#C24D00] hover:bg-white transition-all"
+              className="group rounded-md border border-dashed border-stone-300 bg-[#F9F9F7] p-5 flex flex-col justify-between hover:border-[#C24D00] hover:bg-white transition-colors duration-150"
             >
               <div>
                 <div className="text-sm font-bold text-[#141A21] group-hover:text-[#B84700]">

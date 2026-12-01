@@ -900,7 +900,7 @@ export function StorageManager({
             </div>
             <div className="h-3 w-full rounded-full bg-stone-200 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all ${
+                className={`h-full rounded-full transition-[width,background-color] duration-200 ${
                   est.freeTierPercent <= 80 ? "bg-emerald-500" : est.freeTierPercent <= 100 ? "bg-amber-500" : "bg-red-500"
                 }`}
                 style={{ width: `${Math.min(100, Math.max(2, est.freeTierPercent))}%` }}

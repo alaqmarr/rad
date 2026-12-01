@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Trash2, Mail, Loader2, FileSpreadsheet } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { X, Trash2, Mail, Loader2, FileSpreadsheet, Minus, Plus } from "lucide-react";
 import { sileo } from "sileo";
 import { useQuoteCart, useSiteRuntime } from "./Providers";
 import { DropzoneUploader } from "./DropzoneUploader";
@@ -20,7 +20,27 @@ export function QuoteSheetDrawer() {
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isDrawerOpen, setDrawerOpen]);
+
   if (!isDrawerOpen) return null;
+
+  const stepItemQty = (sku: string, current: string, delta: number) => {
+    const parsed = parseInt(current, 10);
+    const next = Math.max(1, (Number.isFinite(parsed) ? parsed : 1) + delta);
+    updateQty(sku, String(next));
+  };
 
   const handleInstantWhatsApp = () => {
     if (items.length === 0 && !notes.trim()) {
@@ -91,11 +111,19 @@ export function QuoteSheetDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#141A21]/50 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-lg flex-col bg-white border-l border-stone-200 shadow-2xl">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quote List Drawer"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setDrawerOpen(false);
+      }}
+      className="fixed inset-0 z-50 flex justify-end bg-[#141A21]/50 backdrop-blur-xs animate-backdrop-in"
+    >
+      <div className="flex h-dvh w-full max-w-lg flex-col bg-white border-l border-stone-200 shadow-2xl animate-drawer-in">
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-stone-50">
           <div>
-            <h2 className="text-lg font-bold text-[#141A21] tracking-tight">
+            <h2 className="text-lg font-bold text-[#141A21] tracking-tight font-mono-num">
               Your Quote List ({items.length})
             </h2>
             <p className="text-xs text-stone-500">
@@ -105,13 +133,14 @@ export function QuoteSheetDrawer() {
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            className="rounded p-1.5 text-stone-500 hover:bg-stone-200 cursor-pointer"
+            aria-label="Close Quote List"
+            className="rounded p-2 text-stone-500 hover:bg-stone-200 active:scale-95 transition-[background-color,transform] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto scroll-contain p-6 space-y-6">
           {items.length === 0 ? (
             <div className="rounded border border-dashed border-stone-300 bg-stone-50 p-6 text-left">
               <FileSpreadsheet className="w-6 h-6 text-stone-400 mb-2" />
@@ -131,17 +160,37 @@ export function QuoteSheetDrawer() {
                       {item.brand ? `${item.brand} • ` : ""}Ask for Price
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <input
-                      value={item.qty}
-                      onChange={(e) => updateQty(item.sku, e.target.value)}
-                      className="w-16 rounded border border-stone-300 px-2 py-1 text-xs font-mono text-center"
-                    />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="inline-flex items-center rounded border border-stone-300 bg-white overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => stepItemQty(item.sku, item.qty, -1)}
+                        aria-label={`Decrease quantity for ${item.name}`}
+                        className="px-1.5 py-1 text-stone-500 hover:bg-stone-100 hover:text-[#141A21] cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <input
+                        value={item.qty}
+                        inputMode="numeric"
+                        onChange={(e) => updateQty(item.sku, e.target.value)}
+                        className="w-12 border-x border-stone-200 px-1 py-1 text-xs font-mono-num text-center outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => stepItemQty(item.sku, item.qty, 1)}
+                        aria-label={`Increase quantity for ${item.name}`}
+                        className="px-1.5 py-1 text-stone-500 hover:bg-stone-100 hover:text-[#141A21] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
                     <span className="text-xs font-mono text-stone-500">{item.unit}</span>
                     <button
                       type="button"
                       onClick={() => removeItem(item.sku)}
-                      className="p-1 text-stone-400 hover:text-red-600 cursor-pointer"
+                      aria-label={`Remove ${item.name}`}
+                      className="p-1.5 text-stone-400 hover:text-red-600 active:scale-95 transition-[color,transform] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Plus, Mail, ArrowUpRight } from "lucide-react";
+import { Plus, Check, Mail, ArrowUpRight } from "lucide-react";
 import { useQuoteCart, useSiteRuntime, useInlineEdit } from "./Providers";
 import { QuickQuoteModal } from "./QuickQuoteModal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -42,6 +42,21 @@ export function ProductCard({ item }: { item: ProductCardData }) {
   const { isEditMode } = useInlineEdit();
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
+
+  const handleAddToList = () => {
+    addItem(enquiryItem);
+    setJustAdded(true);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => setJustAdded(false), 1600);
+  };
 
   let quickSpecs: SpecRow[] = [];
   try {
@@ -64,7 +79,7 @@ export function ProductCard({ item }: { item: ProductCardData }) {
 
   return (
     <>
-      <article className="group flex flex-col justify-between rounded-md border border-stone-200 bg-white overflow-hidden transition-all duration-200 hover:border-stone-400 hover:shadow-md">
+      <article className="group flex flex-col justify-between rounded-md border border-stone-200 bg-white overflow-hidden transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-stone-400 hover:shadow-md">
         <div>
           <Link href={`/products/${item.slug}`} className="block border-b border-stone-200">
             {item.primaryImageUrl && !imgFailed ? (
@@ -117,7 +132,7 @@ export function ProductCard({ item }: { item: ProductCardData }) {
                 {quickSpecs.map((spec, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 items-baseline">
                     <dt className="col-span-5 text-stone-500">{spec.label}</dt>
-                    <dd className="col-span-7 font-mono text-[#141A21] font-medium text-right">
+                    <dd className="col-span-7 font-mono text-[#141A21] font-medium text-right [overflow-wrap:anywhere]">
                       {spec.value}
                     </dd>
                   </div>
@@ -148,9 +163,10 @@ export function ProductCard({ item }: { item: ProductCardData }) {
             )}
             <Link
               href={`/products/${item.slug}`}
-              className="text-xs font-semibold text-stone-600 hover:text-[#141A21] inline-flex items-center gap-0.5 shrink-0 pt-0.5"
+              className="group/link text-xs font-semibold text-stone-600 hover:text-[#141A21] inline-flex items-center gap-0.5 shrink-0 pt-0.5 transition-colors"
             >
-              Details <ArrowUpRight className="w-3.5 h-3.5" />
+              Details{" "}
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
             </Link>
           </div>
 
@@ -166,7 +182,7 @@ export function ProductCard({ item }: { item: ProductCardData }) {
                       : undefined,
                 })
               }
-              className="col-span-5 inline-flex items-center justify-center gap-1.5 rounded bg-[#15803D] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#166534] transition-colors cursor-pointer"
+              className="col-span-5 inline-flex items-center justify-center gap-1.5 rounded bg-[#15803D] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#166534] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
               title="Open WhatsApp with pre-filled quote message"
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -175,7 +191,7 @@ export function ProductCard({ item }: { item: ProductCardData }) {
             <button
               type="button"
               onClick={() => setEmailModalOpen(true)}
-              className="col-span-4 inline-flex items-center justify-center gap-1 rounded bg-[#141A21] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#C24D00] transition-colors cursor-pointer"
+              className="col-span-4 inline-flex items-center justify-center gap-1 rounded bg-[#141A21] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#C24D00] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
               title="Quick Email Enquiry"
             >
               <Mail className="w-3.5 h-3.5" />
@@ -183,12 +199,25 @@ export function ProductCard({ item }: { item: ProductCardData }) {
             </button>
             <button
               type="button"
-              onClick={() => addItem(enquiryItem)}
-              className="col-span-3 inline-flex items-center justify-center gap-1 rounded border border-stone-300 bg-white px-2 py-2 text-xs font-semibold text-[#141A21] hover:border-[#141A21] transition-colors cursor-pointer"
+              onClick={handleAddToList}
+              className={`col-span-3 inline-flex items-center justify-center gap-1 rounded border px-2 py-2 text-xs font-semibold active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer ${
+                justAdded
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                  : "border-stone-300 bg-white text-[#141A21] hover:border-[#141A21]"
+              }`}
               title="Add to Quote List"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>List</span>
+              {justAdded ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Added</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>List</span>
+                </>
+              )}
             </button>
           </div>
         </div>
